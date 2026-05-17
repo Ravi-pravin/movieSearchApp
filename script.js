@@ -1,86 +1,148 @@
-// window.addEventListener("load", () => {
+const apiKey = "16343090";
 
-//   const carousel = document.querySelector(".carousel-container .carousel");
+/* DOM ELEMENTS */
+const movieGrid = document.getElementById("movieGrid");
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+const loader = document.getElementById("loader");
 
-//   if (!carousel) return;
+/* DATA */
+const trendingKeywords = ["Batman","Spiderman","Avengers","Inception","Harry Potter"];
+const fallbackImg = "https://via.placeholder.com/300x450?text=No+Image";
 
-//   carousel.innerHTML += carousel.innerHTML;
+/* CREATE MOVIE CARD */
+function createMovieCard(movie, container){
+    const img = movie.Poster !== "N/A" ? movie.Poster : fallbackImg;
 
-//   let scrollSpeed = 1;
+    const card = document.createElement("div");
+    card.classList.add("movieCard");
 
-//   function scrollCarousel() {
-//     carousel.scrollLeft += scrollSpeed;
+    card.innerHTML = `
+        <img src="${img}" alt="${movie.Title}" />
+        <h3>${movie.Title}</h3>
+        <p>${movie.Year}</p>
+    `;
 
-//     if (carousel.scrollLeft >= carousel.scrollWidth / 2) {
-//       carousel.scrollLeft = 0;
-//     }
-//   }
+    card.addEventListener("click", () => showModal(movie.imdbID));
 
-//   let interval = setInterval(scrollCarousel, 20);
+    container.appendChild(card);
+}
 
-//   carousel.addEventListener("mouseenter", () => {
-//     clearInterval(interval);
-//   });
+/* FETCH MOVIES */
+async function fetchMovies(keyword){
+    try {
+        const res = await fetch(`https://www.omdbapi.com/?s=${keyword}&apikey=${apiKey}`);
+        const data = await res.json();
 
-//   carousel.addEventListener("mouseleave", () => {
-//     interval = setInterval(scrollCarousel, 20);
-//   });
+        if(data.Response === "False") return [];
+        return data.Search || [];
 
-// });
-
-
-// Carousel scroll
-window.addEventListener("load", () => {
-  const carousel = document.querySelector(".carousel-container .carousel");
-  if (!carousel) return;
-
-  carousel.innerHTML += carousel.innerHTML; // Duplicate cards for infinite scroll
-  let scrollSpeed = 1;
-
-  function scrollCarousel(){
-    carousel.scrollLeft += scrollSpeed;
-    if(carousel.scrollLeft >= carousel.scrollWidth / 2){
-      carousel.scrollLeft = 0;
+    } catch (err) {
+        console.error("Fetch error:", err);
+        return [];
     }
-  }
+}
 
-  let interval = setInterval(scrollCarousel, 20);
+/* LOAD DEFAULT MOVIES */
+async function loadMovies(){
+    if(loader) loader.style.display = "block";
 
-  carousel.addEventListener("mouseenter", () => clearInterval(interval));
-  carousel.addEventListener("mouseleave", () => interval = setInterval(scrollCarousel, 20));
+    movieGrid.innerHTML = "";
+
+    const movieSet = new Set();
+
+    for(let kw of trendingKeywords){
+        const movies = await fetchMovies(kw);
+
+        movies.forEach(movie => {
+            if(!movieSet.has(movie.imdbID)){
+                movieSet.add(movie.imdbID);
+                createMovieCard(movie, movieGrid);
+            }
+        });
+    }
+
+    if(loader) loader.style.display = "none";
+}
+
+/* SHOW MOVIE DETAILS */
+async function showModal(id){
+    document.querySelectorAll(".modal").forEach(m => m.remove());
+
+    const res = await fetch(`https://www.omdbapi.com/?i=${id}&apikey=${apiKey}&plot=full`);
+    const movie = await res.json();
+
+    const img = movie.Poster !== "N/A" ? movie.Poster : fallbackImg;
+
+    const modal = document.createElement("div");
+    modal.classList.add("modal");
+
+    modal.innerHTML = `
+    <div class="modalContent">
+        <span class="close">&times;</span>
+        <img src="${img}" />
+        <h2>${movie.Title}</h2>
+
+        <p><strong>Year:</strong> ${movie.Year}</p>
+        <p><strong>Genre:</strong> ${movie.Genre}</p>
+        <p><strong>Director:</strong> ${movie.Director}</p>
+        <p><strong>Actors:</strong> ${movie.Actors}</p>
+        <p><strong>IMDB:</strong> ${movie.imdbRating}</p>
+
+        <p><strong>Plot:</strong> ${movie.Plot}</p>
+    </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.querySelector(".close").onclick = () => modal.remove();
+
+    modal.onclick = (e) => {
+        if(e.target === modal) modal.remove();
+    };
+}
+
+/* SEARCH FUNCTION */
+async function handleSearch(){
+    const query = searchInput.value.trim();
+
+    if(!query){
+        movieGrid.innerHTML = "<p style='text-align:center;'>Please enter a movie name</p>";
+        return;
+    }
+
+    if(loader) loader.style.display = "block";
+
+    movieGrid.innerHTML = "";
+
+    const movies = await fetchMovies(query);
+
+    if(loader) loader.style.display = "none";
+
+    if(movies.length){
+        movies.forEach(movie => createMovieCard(movie, movieGrid));
+    } else {
+        movieGrid.innerHTML = "<p style='text-align:center;'>No movies found</p>";
+    }
+}
+
+/* EVENTS */
+searchInput.addEventListener("keyup", (e) => {
+    if(e.key === "Enter"){
+        handleSearch();
+    }
 });
 
-// OMDb Fetch API for movies
-const apiKey = "YOUR_OMDB_API_KEY"; // Replace with your OMDb API key
-const movieGrid = document.getElementById("movieGrid");
-const movieKeywords = ["Batman","Spiderman","Avengers","Inception","Harry Potter"];
+searchBtn?.addEventListener("click", handleSearch);
 
-async function fetchMovies(keyword){
-  const url = `https://www.omdbapi.com/?s=${keyword}&apikey=${apiKey}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  return data.Search || [];
-}
+/* RESET WHEN INPUT CLEARED */
+searchInput.addEventListener("input", () => {
+    if(searchInput.value.trim() === ""){
+        loadMovies();
+    }
+});
 
-async function displayMovies(){
-  movieGrid.innerHTML = "";
-
-  for(let keyword of movieKeywords){
-    const movies = await fetchMovies(keyword);
-    movies.forEach(movie => {
-      if(movie.Poster !== "N/A"){
-        const card = document.createElement("div");
-        card.classList.add("movieCard");
-        card.innerHTML = `
-          <img src="${movie.Poster}" alt="${movie.Title}" />
-          <h3>${movie.Title}</h3>
-          <p>${movie.Year}</p>
-        `;
-        movieGrid.appendChild(card);
-      }
-    });
-  }
-}
-
-// Load movies on page
-displayMovies();
+/* INIT */
+document.addEventListener("DOMContentLoaded", () => {
+    loadMovies();
+});
