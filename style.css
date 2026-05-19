@@ -111,15 +111,6 @@ body {
   cursor: pointer;
 }
 
-/* .searchBox button:hover {
-  padding: 0 20px;
-  border: none;
-  border-radius: 8px;
-  background: #e50914;
-  color: #fff;
-  cursor: pointer;
-} */
-
 .searchBox button:hover {
   transform: scale(1.05);
   box-shadow: 0 0 12px rgba(241, 35, 35, 0.4);
