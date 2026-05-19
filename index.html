@@ -4,24 +4,66 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MovieHub</title>
+
     <link rel="stylesheet" href="style.css" />
+
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
     />
   </head>
+
   <body>
     <header>
-      <div class="nav-container">
-        <div class="logo">🎬 MovieHub</div>
-        <div class="links">
-          <nav class="nav-links">
-            <a href="#">Home</a>
-            <a href="#">Movies</a>
-          </nav>
-          <div class="profile"><i class="fa-solid fa-user"></i></div>
+     <div class="nav-container">
+  <div class="logo">🎬 MovieHub</div>
+
+  <!-- Desktop nav -->
+  <nav class="nav-links" id="navLinks">
+    <a href="#">Home</a>
+    <a id="moviesLinkDesktop" href="#">Movies</a>
+  </nav>
+
+  <!-- Profile icon (DESKTOP) -->
+  <div class="profile desktopProfile">
+    <i class="fa-solid fa-user"></i>
+  </div>
+
+  <!-- Mobile toggle -->
+  <div id="menuToggle" class="menuToggle">
+    <i class="fa-solid fa-bars"></i>
+  </div>
+</div>
+
+<!-- Mobile menu -->
+<div id="mobileMenu" class="mobileMenu">
+  <div id="closeMenu" class="closeMenu">
+    <i class="fa-solid fa-xmark"></i>
+  </div>
+
+  <a href="#">Home</a>
+  <a id="moviesLinkMobile" href="#">Movies</a>
+
+  <div class="profile">
+    <i class="fa-solid fa-user"></i>
+  </div>
+</div>
+
+      <!-- Mobile Menu Panel -->
+      <div id="mobileMenu" class="mobileMenu">
+        <!-- Close button -->
+        <div id="closeMenu" class="closeMenu">
+          <i class="fa-solid fa-xmark"></i>
+        </div>
+
+        <a href="#">Home</a>
+        <a id="moviesLink" href="#">Movies</a>
+
+        <div class="profile">
+          <i class="fa-solid fa-user"></i>
         </div>
       </div>
+
       <section class="heroSection">
         <div class="heroContent">
           <div class="searchBox">
@@ -37,7 +79,7 @@
     </header>
 
     <main>
-      <section class="movieSection">
+      <section id="movieSection" class="movieSection">
         <h1 class="sectionTitle">Movies</h1>
 
         <div id="loader" class="loader">Loading...</div>
@@ -45,6 +87,10 @@
         <div id="movieGrid" class="movieGrid"></div>
       </section>
     </main>
+
+    <footer class="footer">
+      <p>© 2026 MovieHub. All Rights Reserved.</p>
+    </footer>
 
     <script src="script.js"></script>
   </body>

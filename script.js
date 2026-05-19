@@ -1,148 +1,221 @@
+// =========================
+// 🎬 API KEY
+// =========================
 const apiKey = "16343090";
 
-/* DOM ELEMENTS */
+// =========================
+// 🎯 DOM ELEMENTS
+// =========================
 const movieGrid = document.getElementById("movieGrid");
 const searchInput = document.getElementById("searchInput");
 const searchBtn = document.getElementById("searchBtn");
 const loader = document.getElementById("loader");
 
-/* DATA */
-const trendingKeywords = ["Batman","Spiderman","Avengers","Inception","Harry Potter"];
-const fallbackImg = "https://via.placeholder.com/300x450?text=No+Image";
+// Navbar elements
+const menuToggle = document.getElementById("menuToggle");
+const mobileMenu = document.getElementById("mobileMenu");
+const closeMenu = document.getElementById("closeMenu");
 
-/* CREATE MOVIE CARD */
-function createMovieCard(movie, container){
-    const img = movie.Poster !== "N/A" ? movie.Poster : fallbackImg;
+const moviesLinkDesktop = document.getElementById("moviesLinkDesktop");
+const moviesLinkMobile = document.getElementById("moviesLinkMobile");
 
-    const card = document.createElement("div");
-    card.classList.add("movieCard");
+// =========================
+// 🎬 TRENDING DATA
+// =========================
+const trendingKeywords = [
+  "Batman",
+  "Spiderman",
+  "Avengers",
+  "Inception",
+  "Harry Potter"
+];
 
-    card.innerHTML = `
-        <img src="${img}" alt="${movie.Title}" />
-        <h3>${movie.Title}</h3>
-        <p>${movie.Year}</p>
-    `;
+const fallbackImg =
+  "https://via.placeholder.com/300x450?text=No+Image";
 
-    card.addEventListener("click", () => showModal(movie.imdbID));
+// =========================
+// 🎞 CREATE MOVIE CARD
+// =========================
+function createMovieCard(movie) {
+  const img = movie.Poster !== "N/A" ? movie.Poster : fallbackImg;
 
-    container.appendChild(card);
+  const card = document.createElement("div");
+  card.classList.add("movieCard");
+
+  card.innerHTML = `
+    <img src="${img}" alt="${movie.Title}">
+    <h3>${movie.Title}</h3>
+    <p>${movie.Year}</p>
+  `;
+
+  card.addEventListener("click", () => showModal(movie.imdbID));
+
+  movieGrid.appendChild(card);
 }
 
-/* FETCH MOVIES */
-async function fetchMovies(keyword){
-    try {
-        const res = await fetch(`https://www.omdbapi.com/?s=${keyword}&apikey=${apiKey}`);
-        const data = await res.json();
+// =========================
+// 🌐 FETCH MOVIES
+// =========================
+async function fetchMovies(keyword) {
+  try {
+    const res = await fetch(
+      `https://www.omdbapi.com/?s=${keyword}&apikey=${apiKey}`
+    );
 
-        if(data.Response === "False") return [];
-        return data.Search || [];
+    const data = await res.json();
 
-    } catch (err) {
-        console.error("Fetch error:", err);
-        return [];
-    }
+    if (data.Response === "False") return [];
+
+    return data.Search;
+  } catch (err) {
+    console.log(err);
+    return [];
+  }
 }
 
-/* LOAD DEFAULT MOVIES */
-async function loadMovies(){
-    if(loader) loader.style.display = "block";
+// =========================
+// 🎬 LOAD DEFAULT MOVIES
+// =========================
+async function loadMovies() {
+  loader.style.display = "block";
+  movieGrid.innerHTML = "";
 
-    movieGrid.innerHTML = "";
+  const movieSet = new Set();
 
-    const movieSet = new Set();
+  for (let keyword of trendingKeywords) {
+    const movies = await fetchMovies(keyword);
 
-    for(let kw of trendingKeywords){
-        const movies = await fetchMovies(kw);
+    movies.forEach((movie) => {
+      if (!movieSet.has(movie.imdbID)) {
+        movieSet.add(movie.imdbID);
+        createMovieCard(movie);
+      }
+    });
+  }
 
-        movies.forEach(movie => {
-            if(!movieSet.has(movie.imdbID)){
-                movieSet.add(movie.imdbID);
-                createMovieCard(movie, movieGrid);
-            }
-        });
-    }
-
-    if(loader) loader.style.display = "none";
+  loader.style.display = "none";
 }
 
-/* SHOW MOVIE DETAILS */
-async function showModal(id){
-    document.querySelectorAll(".modal").forEach(m => m.remove());
+// =========================
+// 🔍 SEARCH MOVIES
+// =========================
+async function handleSearch() {
+  const query = searchInput.value.trim();
 
-    const res = await fetch(`https://www.omdbapi.com/?i=${id}&apikey=${apiKey}&plot=full`);
-    const movie = await res.json();
+  if (!query) {
+    movieGrid.innerHTML =
+      "<p style='text-align:center;'>Please enter movie name</p>";
+    return;
+  }
 
-    const img = movie.Poster !== "N/A" ? movie.Poster : fallbackImg;
+  // scroll to movies section
+  document.getElementById("movieSection").scrollIntoView({
+    behavior: "smooth"
+  });
 
-    const modal = document.createElement("div");
-    modal.classList.add("modal");
+  loader.style.display = "block";
+  movieGrid.innerHTML = "";
 
-    modal.innerHTML = `
+  const movies = await fetchMovies(query);
+
+  loader.style.display = "none";
+
+  if (movies.length > 0) {
+    movies.forEach((movie) => createMovieCard(movie));
+  } else {
+    movieGrid.innerHTML =
+      "<p style='text-align:center;'>No movies found</p>";
+  }
+}
+
+// =========================
+// 🎭 MOVIE MODAL
+// =========================
+async function showModal(id) {
+  const res = await fetch(
+    `https://www.omdbapi.com/?i=${id}&apikey=${apiKey}&plot=full`
+  );
+
+  const movie = await res.json();
+
+  const modal = document.createElement("div");
+  modal.classList.add("modal");
+
+  modal.innerHTML = `
     <div class="modalContent">
-        <span class="close">&times;</span>
-        <img src="${img}" />
-        <h2>${movie.Title}</h2>
-
-        <p><strong>Year:</strong> ${movie.Year}</p>
-        <p><strong>Genre:</strong> ${movie.Genre}</p>
-        <p><strong>Director:</strong> ${movie.Director}</p>
-        <p><strong>Actors:</strong> ${movie.Actors}</p>
-        <p><strong>IMDB:</strong> ${movie.imdbRating}</p>
-
-        <p><strong>Plot:</strong> ${movie.Plot}</p>
+      <span class="close">&times;</span>
+      <img src="${movie.Poster}" />
+      <h2>${movie.Title}</h2>
+      <p><b>Year:</b> ${movie.Year}</p>
+      <p><b>Genre:</b> ${movie.Genre}</p>
+      <p><b>Director:</b> ${movie.Director}</p>
+      <p><b>Actors:</b> ${movie.Actors}</p>
+      <p><b>IMDB:</b> ${movie.imdbRating}</p>
+      <p><b>Plot:</b> ${movie.Plot}</p>
     </div>
-    `;
+  `;
 
-    document.body.appendChild(modal);
+  document.body.appendChild(modal);
 
-    modal.querySelector(".close").onclick = () => modal.remove();
+  modal.querySelector(".close").onclick = () => modal.remove();
 
-    modal.onclick = (e) => {
-        if(e.target === modal) modal.remove();
-    };
+  modal.onclick = (e) => {
+    if (e.target === modal) modal.remove();
+  };
 }
 
-/* SEARCH FUNCTION */
-async function handleSearch(){
-    const query = searchInput.value.trim();
+// =========================
+// 📱 MOBILE MENU
+// =========================
 
-    if(!query){
-        movieGrid.innerHTML = "<p style='text-align:center;'>Please enter a movie name</p>";
-        return;
-    }
-
-    if(loader) loader.style.display = "block";
-
-    movieGrid.innerHTML = "";
-
-    const movies = await fetchMovies(query);
-
-    if(loader) loader.style.display = "none";
-
-    if(movies.length){
-        movies.forEach(movie => createMovieCard(movie, movieGrid));
-    } else {
-        movieGrid.innerHTML = "<p style='text-align:center;'>No movies found</p>";
-    }
-}
-
-/* EVENTS */
-searchInput.addEventListener("keyup", (e) => {
-    if(e.key === "Enter"){
-        handleSearch();
-    }
+// open menu
+menuToggle?.addEventListener("click", () => {
+  mobileMenu.classList.add("active");
 });
 
+// close menu
+closeMenu?.addEventListener("click", () => {
+  mobileMenu.classList.remove("active");
+});
+
+// =========================
+// 🔗 NAV SCROLL FUNCTION
+// =========================
+function scrollToMovies() {
+  document.getElementById("movieSection").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+// desktop nav click
+moviesLinkDesktop?.addEventListener("click", (e) => {
+  e.preventDefault();
+  scrollToMovies();
+});
+
+// mobile nav click
+moviesLinkMobile?.addEventListener("click", (e) => {
+  e.preventDefault();
+  mobileMenu.classList.remove("active");
+  scrollToMovies();
+});
+
+// =========================
+// 🔘 SEARCH EVENTS
+// =========================
 searchBtn?.addEventListener("click", handleSearch);
 
-/* RESET WHEN INPUT CLEARED */
-searchInput.addEventListener("input", () => {
-    if(searchInput.value.trim() === ""){
-        loadMovies();
-    }
+searchInput.addEventListener("keyup", (e) => {
+  if (e.key === "Enter") handleSearch();
 });
 
-/* INIT */
-document.addEventListener("DOMContentLoaded", () => {
+searchInput.addEventListener("input", () => {
+  if (searchInput.value.trim() === "") {
     loadMovies();
+  }
 });
+
+// =========================
+// 🚀 INIT
+// =========================
+window.onload = loadMovies;

@@ -1,3 +1,6 @@
+/* =========================
+   GLOBAL STYLES
+========================= */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -5,67 +8,76 @@ body {
   color: #fff;
 }
 
+/* =========================
+   NAVBAR (DESKTOP)
+========================= */
 .nav-container {
   width: 90%;
   margin: auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 0;
+  padding: 15px 0;
 }
 
+/* Logo */
 .logo {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: bold;
 }
 
-.links {
-  display: flex;
-  gap: 20px;
-}
-
+/* Desktop nav links */
 .nav-links {
   display: flex;
-  gap: 25px;
+  gap: 20px;
+  margin-left: auto;
 }
 
 .nav-links a {
   text-decoration: none;
-  color: white;
-  font-size: 16px;
+  color: #fff;
+  transition: 0.3s;
 }
 
 .nav-links a:hover {
   color: #e50914;
 }
 
-.profile {
-  height: 30px;
-  width: 30px;
-  border: solid #fff;
+/* Desktop profile icon */
+.desktopProfile {
+  width: 35px;
+  height: 35px;
+  border: 1px solid #fff;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-left: 20px;
 }
 
+/* Hamburger icon (hidden on desktop) */
+.menuToggle {
+  display: none;
+  font-size: 24px;
+  cursor: pointer;
+  margin-left: 20px;
+}
+
+/* =========================
+   HERO SECTION
+========================= */
 .heroContent {
   height: 90vh;
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
 
-  background: 
-    radial-gradient(circle at center,
-      rgba(0,0,0,0.2) 0%,
-      rgba(0,0,0,0.6) 50%,
-      rgba(0,0,0,0.95) 100%
-    ),
+  background:
+    radial-gradient(circle, rgba(0,0,0,0.3), rgba(0,0,0,0.9)),
     url("./assets/bg.jpg");
 
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
 }
 
 .searchBox {
@@ -77,76 +89,86 @@ body {
 .searchBox input {
   flex: 1;
   height: 45px;
-  border-radius: 8px;
-  border: none;
   padding: 0 15px;
+  border: none;
+  border-radius: 8px;
   background: #222;
-  color: white;
+  color: #fff;
+}
+
+.searchBox input:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(200, 200, 200, 0.4);
+  transition: 0.2s ease;
 }
 
 .searchBox button {
   padding: 0 20px;
   border: none;
-  background: #e50914;
-  color: white;
   border-radius: 8px;
+  background: #e50914;
+  color: #fff;
   cursor: pointer;
 }
 
+/* .searchBox button:hover {
+  padding: 0 20px;
+  border: none;
+  border-radius: 8px;
+  background: #e50914;
+  color: #fff;
+  cursor: pointer;
+} */
+
 .searchBox button:hover {
-  background: #ff1e1e;
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(241, 35, 35, 0.4);
+  transition: 0.2s ease;
 }
 
+/* =========================
+   MOVIE SECTION
+========================= */
 .movieSection {
   padding: 40px 0;
 }
 
 .sectionTitle {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 30px;
 }
 
 .movieGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr); /* ✅ exactly 4 cards */
-  gap: 20px;
-
   width: 90%;
   margin: auto;
-
-  justify-items: center; /* centers cards inside cells */
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  justify-items: center;
 }
 
 .movieCard {
   background: #111;
+  width: 300px;
   border-radius: 10px;
   overflow: hidden;
-  height: 400px;
-  width: 320px;
+  cursor: pointer;
 }
 
 .movieCard img {
   width: 100%;
   height: 300px;
-  object-fit: fill;
+  object-fit: cover;
 }
 
-.movieCard h3 {
-  font-size: 16px;
-  margin: 10px;
-  text-align: center;
-}
-
+.movieCard h3,
 .movieCard p {
-  margin: 0 10px 10px;
-  color: #ccc;
   text-align: center;
 }
 
-/* ===================== */
-/* 🔥 FIXED MODAL ONLY */
-/* ===================== */
-
+/* =========================
+   MODAL
+========================= */
 .modal {
   position: fixed;
   top: 0;
@@ -157,38 +179,141 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: 999;
 }
 
 .modalContent {
   background: #111;
-  padding: 15px;
-  border-radius: 10px;
-
+  padding: 20px;
   width: 90%;
   max-width: 600px;
-  max-height: 70vh;
-
-  overflow-y: auto;
-
-  color: white;
-  text-align: center;
+  border-radius: 10px;
   position: relative;
+  text-align: center;
 }
 
 .modalContent img {
   width: 100%;
-  height: 180px;
+  height: 250px;
   object-fit: contain;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  overflow: hidden;
 }
 
-.modalContent .close {
+.close {
   position: absolute;
   top: 10px;
   right: 15px;
-  font-size: 25px;
+  font-size: 28px;
   cursor: pointer;
 }
+
+/* =========================
+   FOOTER
+========================= */
+.footer {
+  text-align: center;
+  padding: 20px;
+  background: #111;
+  color: #aaa;
+  margin-top: 30px;
+}
+
+/* =========================
+   MOBILE MENU
+========================= */
+.mobileMenu {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 70%;
+  height: 100vh;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-top: 60px;
+  transition: 0.3s ease;
+  z-index: 2000;
+}
+
+.mobileMenu.active {
+  right: 0;
+}
+
+.closeMenu {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.mobileMenu a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 18px;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .movieGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .searchBox {
+    width: 80%;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+
+  /* Hide desktop nav links */
+  .nav-links {
+    display: none;
+  }
+
+  /* Hide desktop profile */
+  .desktopProfile {
+    display: none;
+  }
+
+  /* Show hamburger */
+  .menuToggle {
+    display: block;
+  }
+
+  /* Movie grid single column */
+  .movieGrid {
+    grid-template-columns: 1fr;
+  }
+
+
+.searchBox input {
+  padding: 10px 20px;
+  width: 60%;
+  align-self: center;
+}
+
+.searchBox button {
+  padding: 10px 20px;
+  width: fit-content;
+  align-self: center;
+}
+
+  /* Search box mobile */
+  .searchBox {
+    flex-direction: column;
+    width: 90%;
+  }
+
+.movieCard img {
+  height: 150px;
+}
+
+}
+
