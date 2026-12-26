@@ -1,97 +1,114 @@
-# 🎬 MovieHub - Movie Search Web Application
+# MovieHub — Full-Stack MERN Movie Discovery & Watchlist Platform
 
-## 📌 Overview
+MovieHub is a full-stack **MERN (MongoDB, Express, React, Node.js)** web application for discovering films and series, curating a personal watchlist with status tracking & notes, and publishing community ratings and reviews.
 
-MovieHub is a responsive web application that allows users to search and explore movies using the OMDB API.  
-It displays trending movies on load and provides detailed movie information through an interactive modal.
+## Key Features
 
----
+- **Secure Backend OMDb Proxy & Caching**: Keeps the OMDb API key server-side with parallel `Promise.all` trending fetches and an in-memory TTL cache to cut latency and API quota usage.
+- **Trending Movies Infinite Carousel**: Smooth auto-scrolling reel with pause-on-hover, focus pause, manual pause/resume button, and `prefers-reduced-motion` support.
+- **Debounced Live Search + Filters & Pagination**: Filter by media type (`movie`, `series`, `episode`) and release year with `AbortController` race-condition protection and OMDb pagination.
+- **JWT Authentication (`httpOnly` Cookies)**: Register, sign in, and sign out with `bcryptjs` password hashing, `helmet` security headers, and rate limiting.
+- **Personal Watchlist (MongoDB)**: Bookmark any movie, track viewing status (`Plan to Watch`, `Watching`, `Watched`), filter by status with live badge counts, and attach personal notes.
+- **Community Star Ratings & Reviews (MongoDB Aggregation)**: Write, update, and delete 1–5 star reviews with live community averages computed via MongoDB aggregation pipelines.
+- **Persistent Search History**: Synced to MongoDB for signed-in users with seamless `localStorage` fallback for guests.
 
-## 🚀 Features
+## Tech Stack
 
-- 🔍 Search movies using OMDB API  
-- 🎥 Trending movies displayed on homepage  
-- 🪟 Movie details shown in popup modal  
-- 📱 Fully responsive design (mobile, tablet, desktop)  
-- 🍔 Mobile hamburger menu with slide animation  
-- ⚡ Smooth scroll navigation  
-- 🔄 Auto reload trending movies when search is cleared  
-- 🎨 Clean dark-themed UI  
-- ❌ Loader for API fetching state  
+- **Frontend**: React 19, Vite, Tailwind CSS v4, Lucide Icons, Native `<dialog>` modals
+- **Backend**: Node.js, Express, Mongoose, JWT (`httpOnly` cookies), `bcryptjs`, `helmet`, `express-rate-limit`
+- **Database**: MongoDB
+- **External API**: [OMDb API](https://www.omdbapi.com/)
 
----
+## Project Structure
 
-## 🛠️ Technologies Used
+```text
+movieSearchApp/
+├── client/                 # React + Vite + Tailwind CSS v4 frontend
+│   ├── public/assets/      # Static hero assets
+│   └── src/
+│       ├── components/     # Navbar, HeroSearch, TrendingCarousel, MovieCard, MovieModal, AuthModal, WatchlistView, MyReviewsView
+│       ├── context/        # AuthContext (session + watchlist sync)
+│       ├── services/       # Fetch API client
+│       └── utils/          # Inline SVG poster fallback
+├── server/                 # Express + MongoDB REST API
+│   └── src/
+│       ├── config/         # MongoDB connection
+│       ├── controllers/    # Auth, Movies, Watchlist, Reviews, History
+│       ├── middleware/     # JWT auth & centralized error handler
+│       ├── models/         # User, WatchlistItem, Review, SearchHistory
+│       ├── routes/         # REST API routes
+│       └── services/       # Cached OMDb proxy service
+└── package.json            # Root scripts to run API + Web concurrently
+```
 
-- HTML5  
-- CSS3  
-- JavaScript (Vanilla JS)  
-- OMDB API  
-- Font Awesome Icons  
+## Getting Started
 
----
+### Prerequisites
 
-## 📡 API Used
+- Node.js 20+
+- MongoDB running locally on `mongodb://127.0.0.1:27017` (or a MongoDB Atlas URI)
 
-https://www.omdbapi.com/
+### 1. Configure environment variables
 
-Used for:
-- Movie search
-- Movie details
-- Ratings, plot, actors info
+Copy `server/.env.example` to `server/.env` and fill in your values:
 
----
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=mongodb://127.0.0.1:27017/moviehub
+JWT_SECRET=your_random_jwt_secret
+JWT_EXPIRES_IN=7d
+OMDB_API_KEY=your_omdb_api_key
+CLIENT_URL=http://localhost:5173
+```
 
-## ▶️ How to Run
+### 2. Install dependencies
 
-1. Download or clone this project  
-2. Open folder in VS Code  
-3. Open `index.html` in browser  
-4. Make sure internet is enabled  
+```bash
+npm run install:all
+```
 
----
+### 3. Run in development (API + Frontend together)
 
-## 📱 Responsive Design
+```bash
+npm run dev
+```
 
-- Desktop: 4-column movie grid  
-- Tablet: 2-column grid  
-- Mobile: 1-column layout + hamburger menu  
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:5000/api/health`
 
----
+## Deploy Live (Render + MongoDB Atlas)
 
-## 🎯 Key Functionalities
+This repository includes a [`render.yaml`](./render.yaml) Blueprint that deploys both the Express API and built React frontend under a single HTTPS URL:
 
-### 🔍 Search Movies
-Search any movie using the search bar.
+1. Create a free **MongoDB Atlas** M0 cluster, add a database user, allow network access (`0.0.0.0/0`), and copy your `MONGODB_URI` connection string (adding `/moviehub` before `?`).
+2. On [Render](https://render.com), click **New + -> Blueprint**, connect this GitHub repo, and supply `MONGODB_URI` and `OMDB_API_KEY` when prompted (`JWT_SECRET` is auto-generated).
+3. Render runs `npm run render:build`, starts the Express server serving `client/dist`, and verifies `/api/health`.
 
-### 🎬 Trending Movies
-Displays popular movies on page load.
+## REST API Endpoints
 
-### 🪟 Movie Modal
-Click a movie to see full details in popup.
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/health` | Public | API & MongoDB health check |
+| `POST` | `/api/auth/register` | Public | Create user account & set JWT cookie |
+| `POST` | `/api/auth/login` | Public | Authenticate user & set JWT cookie |
+| `POST` | `/api/auth/logout` | Public | Clear session cookie |
+| `GET` | `/api/auth/me` | Required | Get current signed-in user |
+| `GET` | `/api/movies/trending` | Public | Parallel cached trending movies + community ratings |
+| `GET` | `/api/movies/search?q=&page=&type=&year=` | Public | Search OMDb catalog with filters & pagination |
+| `GET` | `/api/movies/:imdbID` | Optional | Full movie details + community stats + user watchlist entry |
+| `GET` | `/api/watchlist` | Required | Get user watchlist & status counts |
+| `POST` | `/api/watchlist` | Required | Add/upsert movie to watchlist |
+| `PATCH` | `/api/watchlist/:imdbID` | Required | Update watchlist status or personal notes |
+| `DELETE` | `/api/watchlist/:imdbID` | Required | Remove movie from watchlist |
+| `GET` | `/api/reviews/movie/:imdbID` | Optional | Get reviews & aggregated rating for a movie |
+| `GET` | `/api/reviews/mine` | Required | Get all reviews written by current user |
+| `POST` | `/api/reviews/movie/:imdbID` | Required | Create or update user's review for a movie |
+| `DELETE` | `/api/reviews/:id` | Required | Delete user's own review |
+| `GET` | `/api/history` | Required | Get user's recent searches |
+| `POST` | `/api/history` | Required | Save a search query |
+| `DELETE` | `/api/history` | Required | Clear search history |
 
-### 🍔 Mobile Menu
-Side navigation menu for mobile users.
+## Author
 
----
-
-## 👨‍💻 Author
-
-Ravi Pravin  
-Frontend Developer (Learning Projects)
-
----
-
-## 📜 License
-
-This project is for educational purposes only.
-
----
-
-## ⭐ Project Summary
-
-MovieHub is a beginner-friendly frontend project that demonstrates:
-- API integration
-- DOM manipulation
-- Responsive design
-- UI interactions
+**Ravi Pravin P** — Front-End / Full-Stack Web Developer

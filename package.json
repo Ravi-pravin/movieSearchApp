@@ -1,0 +1,21 @@
+{
+  "name": "moviehub-mern",
+  "version": "2.0.0",
+  "private": true,
+  "description": "MovieHub — Full-Stack MERN Movie Discovery, Watchlist & Community Reviews App",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "render:build": "npm --prefix server install && npm --prefix client install --include=dev && npm --prefix client run build",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "dev": "concurrently -k -n API,WEB -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
