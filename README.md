@@ -77,9 +77,23 @@ npm run dev
 - Frontend: `http://localhost:5173`
 - Backend API: `http://localhost:5000/api/health`
 
-## Deploy Live (Render + MongoDB Atlas)
+## Deploy Live (Vercel or Render + MongoDB Atlas)
 
-This repository includes a [`render.yaml`](./render.yaml) Blueprint that deploys both the Express API and built React frontend under a single HTTPS URL:
+### Option A: Vercel (Frontend + Backend Serverless in One Project)
+
+This repository includes [`vercel.json`](./vercel.json) and [`api/index.js`](./api/index.js) so Vercel serves the built React app from its CDN and runs the Express API at `/api/*`:
+
+1. Import `Ravi-pravin/movieSearchApp` in [Vercel](https://vercel.com/new).
+2. Add environment variables in Vercel Project Settings:
+   - `MONGODB_URI` — your MongoDB Atlas URI ending in `/moviehub?retryWrites=true&w=majority`
+   - `OMDB_API_KEY` — your OMDb API key
+   - `JWT_SECRET` — any strong random string (e.g., 32+ characters)
+   - `JWT_EXPIRES_IN` — `7d`
+3. Click **Deploy**.
+
+### Option B: Render Blueprint
+
+This repository also includes [`render.yaml`](./render.yaml) to deploy both the Express API and built React frontend under a single HTTPS URL:
 
 1. Create a free **MongoDB Atlas** M0 cluster, add a database user, allow network access (`0.0.0.0/0`), and copy your `MONGODB_URI` connection string (adding `/moviehub` before `?`).
 2. On [Render](https://render.com), click **New + -> Blueprint**, connect this GitHub repo, and supply `MONGODB_URI` and `OMDB_API_KEY` when prompted (`JWT_SECRET` is auto-generated).

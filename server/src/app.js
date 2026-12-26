@@ -34,6 +34,10 @@ export function createApp() {
   const allowedOrigins = [
     process.env.CLIENT_URL,
     process.env.RENDER_EXTERNAL_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : null,
     'http://localhost:5173',
   ].filter(Boolean);
 
@@ -82,8 +86,8 @@ export function createApp() {
   app.use('/api/reviews', reviewRoutes);
   app.use('/api/history', historyRoutes);
 
-  // Serve built React frontend in production
-  if (process.env.NODE_ENV === 'production') {
+  // Serve built React frontend in non-Vercel production environments (e.g. Render, VPS)
+  if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
     const clientDist = path.resolve(__dirname, '../../client/dist');
     app.use(express.static(clientDist));
     app.get('*', (req, res, next) => {
