@@ -71,7 +71,7 @@ dialog::backdrop {
 .carousel-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 96s linear infinite;
+  animation: marquee-scroll 128s linear infinite;
   will-change: transform;
 }
 
