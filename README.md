@@ -10,6 +10,8 @@ MovieHub is a full-stack **MERN (MongoDB, Express, React, Node.js)** web applica
 - **Trending Movies Infinite Carousel**: Smooth auto-scrolling reel with pause-on-hover, focus pause, manual pause/resume button, and `prefers-reduced-motion` support.
 - **Debounced Live Search + Filters & Pagination**: Filter by media type (`movie`, `series`, `episode`) and release year with `AbortController` race-condition protection and OMDb pagination.
 - **JWT Authentication (`httpOnly` Cookies)**: Register, sign in, and sign out with `bcryptjs` password hashing, `helmet` security headers, and rate limiting.
+- **In-App Official Trailers**: Fetches official English movie trailers using the free KinoCheck API (with YouTube fallback) and plays them inline inside the movie modal via privacy-enhanced `youtube-nocookie.com` embeds.
+- **Watch Free Classics Theater**: Streams 8 legal full-length public-domain films hosted by the Internet Archive in a built-in HTML5 `<video>` theater (with embedded backup player).
 - **Personal Watchlist (MongoDB)**: Bookmark any movie, track viewing status (`Plan to Watch`, `Watching`, `Watched`), filter by status with live badge counts, and attach personal notes.
 - **Community Star Ratings & Reviews (MongoDB Aggregation)**: Write, update, and delete 1–5 star reviews with live community averages computed via MongoDB aggregation pipelines.
 - **Persistent Search History**: Synced to MongoDB for signed-in users with seamless `localStorage` fallback for guests.

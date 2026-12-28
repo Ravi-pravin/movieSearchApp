@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Film, Bookmark, MessageSquareText, Menu, X, LogOut, LogIn } from 'lucide-react';
+import { Film, PlayCircle, Bookmark, MessageSquareText, Menu, X, LogOut, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export function Navbar({ activeTab, onChangeTab, onOpenAuth }) {
@@ -8,6 +8,7 @@ export function Navbar({ activeTab, onChangeTab, onOpenAuth }) {
 
   const navItems = [
     { id: 'explore', label: 'Explore', icon: Film },
+    { id: 'watch', label: 'Watch Free', icon: PlayCircle },
     { id: 'watchlist', label: 'Watchlist', icon: Bookmark, badge: watchlistCounts.all },
     { id: 'reviews', label: 'My Reviews', icon: MessageSquareText },
   ];

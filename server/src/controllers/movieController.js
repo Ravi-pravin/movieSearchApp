@@ -3,6 +3,11 @@ import {
   searchOmdbMovies,
   fetchMovieDetails,
 } from '../services/omdbService.js';
+import {
+  FREE_MOVIES,
+  fetchMovieTrailer,
+  getFreeStreamByImdbId,
+} from '../services/videoService.js';
 import { Review } from '../models/Review.js';
 import { WatchlistItem } from '../models/WatchlistItem.js';
 
@@ -72,6 +77,29 @@ export async function searchMovies(req, res, next) {
   }
 }
 
+export async function getFreeMovies(_req, res, next) {
+  try {
+    const enriched = await attachCommunityRatings(FREE_MOVIES);
+    res.json({ movies: enriched });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getMovieTrailer(req, res, next) {
+  try {
+    const { imdbID } = req.params;
+    const { title = '', year = '' } = req.query;
+    if (!/^tt\d+$/.test(imdbID)) {
+      return res.status(400).json({ message: 'Invalid IMDb ID format.' });
+    }
+    const trailer = await fetchMovieTrailer(imdbID, String(title), String(year));
+    res.json({ trailer });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function getMovieById(req, res, next) {
   try {
     const { imdbID } = req.params;
@@ -96,6 +124,12 @@ export async function getMovieById(req, res, next) {
         : Promise.resolve(null),
     ]);
 
+    const [trailer] = await Promise.all([
+      fetchMovieTrailer(imdbID, movie.Title, movie.Year),
+    ]);
+
+    const freeStream = getFreeStreamByImdbId(imdbID);
+
     const stats = statsResult[0]
       ? { avgRating: Number(statsResult[0].avgRating.toFixed(1)), reviewCount: statsResult[0].reviewCount }
       : { avgRating: null, reviewCount: 0 };
@@ -104,6 +138,8 @@ export async function getMovieById(req, res, next) {
       movie,
       communityRating: stats,
       watchlistItem,
+      trailer,
+      freeStream,
     });
   } catch (err) {
     next(err);

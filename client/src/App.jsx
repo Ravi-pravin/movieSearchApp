@@ -10,6 +10,7 @@ import { MovieModal } from './components/MovieModal';
 import { AuthModal } from './components/AuthModal';
 import { WatchlistView } from './components/WatchlistView';
 import { MyReviewsView } from './components/MyReviewsView';
+import { FreeMoviesView } from './components/FreeMoviesView';
 import { ToastContainer } from './components/ToastContainer';
 
 const LOCAL_HISTORY_KEY = 'moviehub_recent_searches';
@@ -390,6 +391,14 @@ function MovieHubShell({ onToast }) {
               )}
             </section>
           </>
+        )}
+
+        {activeTab === 'watch' && (
+          <FreeMoviesView
+            onSelectMovie={setSelectedImdbID}
+            onToggleWatchlist={handleToggleWatchlist}
+            onToast={onToast}
+          />
         )}
 
         {activeTab === 'watchlist' && (

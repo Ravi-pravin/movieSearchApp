@@ -34,6 +34,7 @@ export const authApi = {
 
 export const moviesApi = {
   getTrending: (signal) => request('/movies/trending', { signal }),
+  getFree: (signal) => request('/movies/free', { signal }),
   search: ({ q, page = 1, type = '', year = '' }, signal) => {
     const params = new URLSearchParams({ q, page: String(page) });
     if (type) params.set('type', type);

@@ -10,6 +10,9 @@ import {
   Trash2,
   Loader2,
   Send,
+  Play,
+  ExternalLink,
+  Tv,
 } from 'lucide-react';
 import { moviesApi, reviewsApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +23,10 @@ export function MovieModal({ imdbID, onClose, onRequireAuth, onToast, onReviewCh
   const { user, watchlistMap, addToWatchlist, updateWatchlistItem, removeFromWatchlist } = useAuth();
 
   const [movie, setMovie] = useState(null);
+  const [trailer, setTrailer] = useState(null);
+  const [freeStream, setFreeStream] = useState(null);
+  const [playerMode, setPlayerMode] = useState(null); // null | 'trailer' | 'movie'
+  const [useEmbedStream, setUseEmbedStream] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -87,6 +94,8 @@ export function MovieModal({ imdbID, onClose, onRequireAuth, onToast, onReviewCh
     async function load() {
       setLoading(true);
       setError('');
+      setPlayerMode(null);
+      setUseEmbedStream(false);
       try {
         const [movieRes, reviewRes] = await Promise.all([
           moviesApi.getById(imdbID, controller.signal),
@@ -94,6 +103,8 @@ export function MovieModal({ imdbID, onClose, onRequireAuth, onToast, onReviewCh
         ]);
 
         setMovie(movieRes.movie);
+        setTrailer(movieRes.trailer || null);
+        setFreeStream(movieRes.freeStream || null);
         setReviews(reviewRes.reviews || []);
         setStats(reviewRes.stats || { avgRating: null, reviewCount: 0 });
 
@@ -222,7 +233,10 @@ export function MovieModal({ imdbID, onClose, onRequireAuth, onToast, onReviewCh
     <dialog
       ref={dialogRef}
       aria-labelledby="movie-modal-title"
-      onClose={onClose}
+      onClose={() => {
+        setPlayerMode(null);
+        onClose();
+      }}
       {...{ closedby: 'any' }}
       className="w-full overflow-hidden rounded-2xl border border-white/15 bg-[#101017] text-zinc-100 shadow-2xl"
     >
@@ -256,6 +270,96 @@ export function MovieModal({ imdbID, onClose, onRequireAuth, onToast, onReviewCh
             </div>
           ) : movie ? (
             <>
+              {/* Inline Video Player (Official Trailer or Full Free Movie) */}
+              {playerMode && (
+                <div className="mb-6 overflow-hidden rounded-xl border border-white/15 bg-black">
+                  <div className="flex items-center justify-between border-b border-white/10 bg-zinc-950 px-4 py-2.5 text-xs">
+                    <span className="font-semibold text-zinc-200">
+                      {playerMode === 'movie'
+                        ? `Full Movie (Free Public Domain) — ${movie.Title}`
+                        : trailer?.title || `${movie.Title} — Official Trailer`}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {playerMode === 'movie' && freeStream && (
+                        <button
+                          type="button"
+                          onClick={() => setUseEmbedStream((prev) => !prev)}
+                          className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2.5 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                        >
+                          <Tv className="h-3 w-3" aria-hidden="true" />
+                          {useEmbedStream ? 'Direct MP4' : 'Backup Player'}
+                        </button>
+                      )}
+                      {playerMode === 'trailer' && (trailer?.watchUrl || trailer?.searchUrl) && (
+                        <a
+                          href={trailer.watchUrl || trailer.searchUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2.5 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                        >
+                          YouTube
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPlayerMode(null)}
+                        className="rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/20"
+                      >
+                        Close Player
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="aspect-video w-full bg-black">
+                    {playerMode === 'movie' && freeStream ? (
+                      useEmbedStream ? (
+                        <iframe
+                          src={freeStream.embedUrl}
+                          title={`Watch ${movie.Title}`}
+                          allow="fullscreen; autoplay"
+                          allowFullScreen
+                          className="h-full w-full border-0"
+                        />
+                      ) : (
+                        <video
+                          src={freeStream.streamUrl}
+                          poster={getPosterUrl(movie.Poster)}
+                          controls
+                          autoPlay
+                          playsInline
+                          onError={() => setUseEmbedStream(true)}
+                          className="h-full w-full bg-black"
+                        />
+                      )
+                    ) : trailer?.embedUrl ? (
+                      <iframe
+                        src={trailer.embedUrl}
+                        title={`${movie.Title} Official Trailer`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="h-full w-full border-0"
+                      />
+                    ) : (
+                      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-zinc-400">
+                        <p>Inline trailer preview unavailable for this title.</p>
+                        {trailer?.searchUrl && (
+                          <a
+                            href={trailer.searchUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#e50914] px-4 py-2 text-xs font-semibold text-white hover:bg-[#f6121d]"
+                          >
+                            Search Trailer on YouTube
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Top Movie Overview */}
               <div className="grid gap-6 md:grid-cols-[220px_1fr]">
                 <div className="mx-auto w-52 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-950 md:w-full">
@@ -363,9 +467,46 @@ export function MovieModal({ imdbID, onClose, onRequireAuth, onToast, onReviewCh
                     )}
                   </dl>
 
-                  {/* Watchlist Controls */}
+                  {/* Playback & Watchlist Controls */}
                   <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
                     <div className="flex flex-wrap items-center gap-2.5">
+                      {freeStream && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPlayerMode((prev) => (prev === 'movie' ? null : 'movie'))
+                          }
+                          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-500"
+                        >
+                          <Play className="h-4 w-4 fill-white" aria-hidden="true" />
+                          {playerMode === 'movie' ? 'Hide Movie' : 'Watch Full Movie Free'}
+                        </button>
+                      )}
+
+                      {trailer?.embedUrl ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPlayerMode((prev) => (prev === 'trailer' ? null : 'trailer'))
+                          }
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#e50914] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-[#e50914]/25 transition hover:bg-[#f6121d]"
+                        >
+                          <Play className="h-4 w-4 fill-white" aria-hidden="true" />
+                          {playerMode === 'trailer' ? 'Hide Trailer' : 'Play Official Trailer'}
+                        </button>
+                      ) : trailer?.searchUrl ? (
+                        <a
+                          href={trailer.searchUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#e50914] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#f6121d]"
+                        >
+                          <Play className="h-4 w-4 fill-white" aria-hidden="true" />
+                          Find Trailer on YouTube
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      ) : null}
+
                       <button
                         type="button"
                         disabled={savingWatchlist}
@@ -373,7 +514,7 @@ export function MovieModal({ imdbID, onClose, onRequireAuth, onToast, onReviewCh
                         className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                           watchlistItem
                             ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-red-500/15 hover:text-red-200 hover:border-red-500/40'
-                            : 'bg-[#e50914] text-white hover:bg-[#f6121d]'
+                            : 'border border-white/15 bg-white/10 text-white hover:bg-white/20'
                         }`}
                       >
                         {watchlistItem ? (
