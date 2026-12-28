@@ -1,5 +1,7 @@
 # MovieHub — Full-Stack MERN Movie Discovery & Watchlist Platform
 
+**Live Demo:** https://rppmovies.vercel.app
+
 MovieHub is a full-stack **MERN (MongoDB, Express, React, Node.js)** web application for discovering films and series, curating a personal watchlist with status tracking & notes, and publishing community ratings and reviews.
 
 ## Key Features
